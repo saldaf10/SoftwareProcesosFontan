@@ -49,7 +49,10 @@ export async function POST(request: NextRequest) {
     try {
       const { sendConfirmationEmail } = await import('@/lib/email');
       const baseUrl = new URL(request.url).origin;
-      await sendConfirmationEmail(validatedData.email, validatedData.name, confirmationToken, baseUrl);
+      const sent = await sendConfirmationEmail(validatedData.email, validatedData.name, confirmationToken, baseUrl);
+      if (!sent) {
+        console.error(`[register] No se pudo enviar el correo de confirmación al usuario ${newUser.id}`);
+      }
     } catch (emailError) {
       console.error('Failed to send confirmation email:', emailError);
       // No bloqueamos el registro si el correo falla, pero lo logueamos

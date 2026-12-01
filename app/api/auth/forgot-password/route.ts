@@ -26,7 +26,10 @@ export async function POST(request: NextRequest) {
     await UserModel.setResetToken(user.id, token, expiresAt);
 
     const baseUrl = new URL(request.url).origin;
-    await sendPasswordResetEmail(user.email, user.name, token, baseUrl);
+    const sent = await sendPasswordResetEmail(user.email, user.name, token, baseUrl);
+    if (!sent) {
+      console.error(`[forgot-password] No se pudo enviar el correo de restablecimiento al usuario ${user.id}`);
+    }
 
     return NextResponse.json({ message: successMessage });
   } catch (error) {

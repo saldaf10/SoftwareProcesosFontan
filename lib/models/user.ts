@@ -140,9 +140,12 @@ export class UserModel {
 
   static async resetPassword(userId: number, newPassword: string): Promise<void> {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
+    // Abrir el enlace que llegó al correo demuestra que la persona lo controla,
+    // así que también se confirma la cuenta si estaba pendiente.
     await sql`
       UPDATE users
-      SET password = ${hashedPassword}, reset_token = NULL, reset_token_expires = NULL
+      SET password = ${hashedPassword}, reset_token = NULL, reset_token_expires = NULL,
+          is_confirmed = true, confirmation_token = NULL
       WHERE id = ${userId}
     `;
   }
